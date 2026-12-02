@@ -47,6 +47,7 @@ targets:
         CFBundleDisplayName: "Orivio TV"
         # tvOS ignores it; Sideloadly's validator rejects the IPA without it.
         LSRequiresIPhoneOS: true
+        UIRequiredDeviceCapabilities: [arm64]
         OrivioAppGroup: "$(ORIVIO_APP_GROUP)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -149,6 +150,7 @@ targets:
       path: OrivioTopShelf/Info.plist
       properties:
         CFBundleDisplayName: Orivio TV
+        UIRequiredDeviceCapabilities: [arm64]
         OrivioAppGroup: "$(ORIVIO_APP_GROUP)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"

@@ -16,6 +16,10 @@
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
 	<key>OrivioAppGroup</key>
 	<string>$(ORIVIO_APP_GROUP)</string>
 	<key>CFBundleShortVersionString</key>
