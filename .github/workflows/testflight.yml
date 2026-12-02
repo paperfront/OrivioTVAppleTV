@@ -62,13 +62,9 @@ jobs:
         env:
           SIGNED: ${{ steps.signing.outputs.ready }}
         run: |
-          signing=(CODE_SIGNING_ALLOWED=NO)
+          settings=(CODE_SIGNING_ALLOWED=NO)
           if [[ "$SIGNED" == true ]]; then
-            signing=(
-              -allowProvisioningUpdates
-              -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8"
-              -authenticationKeyID "$ASC_KEY_ID"
-              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            settings+=(
               DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
               ORIVIO_APP_BUNDLE_ID="$APP_BUNDLE_ID"
               ORIVIO_APP_GROUP="${APP_GROUP_ID:-group.$APP_BUNDLE_ID}"
@@ -78,7 +74,7 @@ jobs:
             -configuration Release -destination 'generic/platform=tvOS' \
             -onlyUsePackageVersionsFromResolvedFile \
             -archivePath "$RUNNER_TEMP/OrivioTV.xcarchive" \
-            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "${signing[@]}"
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "${settings[@]}"
           app="$RUNNER_TEMP/OrivioTV.xcarchive/Products/Applications/OrivioTV.app"
           test -x "$app/OrivioTV"
           test -x "$app/PlugIns/OrivioTopShelf.appex/OrivioTopShelf"
@@ -86,6 +82,26 @@ jobs:
       - name: Sign and upload to TestFlight
         if: steps.signing.outputs.ready == 'true'
         run: |
+          # Give the exporter each bundle's App Group even on a runner with no
+          # development profile. Xcode replaces these temporary signatures
+          # with Apple distribution signatures during export.
+          app="$RUNNER_TEMP/OrivioTV.xcarchive/Products/Applications/OrivioTV.app"
+          shopt -s nullglob
+          for framework in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+            codesign --force --sign - "$framework"
+          done
+          for bundle in "$app/PlugIns/OrivioTopShelf.appex" "$app"; do
+            group=$(plutil -extract OrivioAppGroup raw "$bundle/Info.plist")
+            bundle_id=$(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist")
+            entitlements="$RUNNER_TEMP/$bundle_id.entitlements"
+            plutil -create xml1 "$entitlements"
+            /usr/libexec/PlistBuddy -c "Add :application-identifier string $APPLE_TEAM_ID.$bundle_id" "$entitlements"
+            /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $APPLE_TEAM_ID" "$entitlements"
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups array" "$entitlements"
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups:0 string $group" "$entitlements"
+            codesign --force --sign - --entitlements "$entitlements" "$bundle"
+          done
+
           plist="$RUNNER_TEMP/ExportOptions.plist"
           plutil -create xml1 "$plist"
           plutil -insert method -string app-store-connect "$plist"
