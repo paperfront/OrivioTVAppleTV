@@ -6,7 +6,8 @@ import Foundation
 /// works. If a signer strips the entitlement, `containerURL` is nil and the
 /// shelf simply stays empty.
 enum AppGroup {
-    static let fallbackIdentifier = "group.com.innerapns.pubtest.CYCSPZ5MTR"
+    static let fallbackIdentifier = Bundle.main.object(forInfoDictionaryKey: "OrivioAppGroup") as? String
+        ?? "group.com.innerapns.pubtest.CYCSPZ5MTR"
 
     static let identifier: String? = {
         if let fromProfile = groupsFromEmbeddedProfile().first { return fromProfile }

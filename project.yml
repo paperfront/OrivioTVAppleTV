@@ -2,6 +2,10 @@ name: OrivioTV
 # Profile = Release optimisation + the DEBUG launch switches, installed under the
 # Debug ids (keeps the test TV's data): what to measure performance with —
 # an unoptimised Debug build is several times slower in SwiftUI.
+settings:
+  base:
+    ORIVIO_APP_BUNDLE_ID: com.orivio.tv.appletv.dev
+    ORIVIO_APP_GROUP: group.com.innerapns.pubtest.CYCSPZ5MTR
 configs:
   Debug: debug
   Release: release
@@ -43,6 +47,7 @@ targets:
         CFBundleDisplayName: "Orivio TV"
         # tvOS ignores it; Sideloadly's validator rejects the IPA without it.
         LSRequiresIPhoneOS: true
+        OrivioAppGroup: "$(ORIVIO_APP_GROUP)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIUserInterfaceStyle: Dark
@@ -71,7 +76,7 @@ targets:
         NSLocalNetworkUsageDescription: "Orivio runs a small page on your network so you can add add-ons and keys from your phone."
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.orivio.tv.appletv.dev
+        PRODUCT_BUNDLE_IDENTIFIER: $(ORIVIO_APP_BUNDLE_ID)
         DEVELOPMENT_TEAM: CYCSPZ5MTR
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.9"
@@ -144,6 +149,7 @@ targets:
       path: OrivioTopShelf/Info.plist
       properties:
         CFBundleDisplayName: Orivio TV
+        OrivioAppGroup: "$(ORIVIO_APP_GROUP)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
@@ -152,7 +158,7 @@ targets:
     settings:
       base:
         # Must stay prefixed by the app's id; moves with it.
-        PRODUCT_BUNDLE_IDENTIFIER: com.orivio.tv.appletv.dev.topshelf
+        PRODUCT_BUNDLE_IDENTIFIER: $(ORIVIO_APP_BUNDLE_ID).topshelf
         DEVELOPMENT_TEAM: CYCSPZ5MTR
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.9"

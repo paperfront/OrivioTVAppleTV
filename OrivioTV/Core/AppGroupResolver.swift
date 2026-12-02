@@ -18,7 +18,8 @@ import Foundation
 enum AppGroupResolver {
     /// Matches the `.entitlements` templates; only used if the runtime read
     /// fails (it shouldn't).
-    static let fallback = "group.com.innerapns.pubtest.CYCSPZ5MTR"
+    static let fallback = Bundle.main.object(forInfoDictionaryKey: "OrivioAppGroup") as? String
+        ?? "group.com.innerapns.pubtest.CYCSPZ5MTR"
 
     static let identifier: String = {
         if let live = liveEntitlementGroup() { return live }

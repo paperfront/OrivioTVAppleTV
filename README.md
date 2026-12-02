@@ -104,3 +104,33 @@ without navigating there by remote.
   both engines.
 - First build downloads the FFmpegKit binary xcframeworks (large) and needs the
   Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`).
+
+## TestFlight on the fork
+
+The **tvOS TestFlight** workflow runs on pushes to `main` and can also be started
+from the Actions tab. It archives the app and its Top Shelf extension with the
+Release configuration. With signing configured, Xcode uploads the archive to
+App Store Connect for TestFlight processing. Before credentials are installed,
+the workflow builds an unsigned archive to check compilation.
+
+1. Use your Apple Developer team to register the app's bundle ID and the
+   extension ID `<app bundle ID>.topshelf`. Enable App Groups for both and
+   associate both with the same registered group. Create or select a tvOS app
+   record in App Store Connect with the app's bundle ID.
+2. Under **Settings → Secrets and variables → Actions → Variables**, set
+   `APP_BUNDLE_ID` to the app's bundle ID. The workflow uses
+   `group.<app bundle ID>` for the shared group. Set `APP_GROUP_ID` if the
+   registered group uses a different ID.
+3. Under **Secrets**, configure the same four repository secrets as Poker Settle.
+
+   | Secret | Value |
+   | --- | --- |
+   | `APPLE_TEAM_ID` | Apple Developer membership Team ID |
+   | `ASC_KEY_ID` | App Store Connect team API key ID |
+   | `ASC_ISSUER_ID` | Issuer ID for the API key |
+   | `ASC_PRIVATE_KEY` | Full multiline contents of the downloaded `.p8` file |
+
+   The key needs access to provisioning, cloud-managed distribution signing,
+   and build uploads for this team.
+4. Open **Actions → tvOS TestFlight → Run workflow** on `main`. After Apple
+   finishes processing the upload, open the app's TestFlight tab to manage testers.
