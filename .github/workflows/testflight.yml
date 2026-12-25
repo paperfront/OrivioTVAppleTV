@@ -15,7 +15,8 @@ concurrency:
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    # Allow a temporary switch when GitHub's Apple silicon pool is at capacity.
+    runs-on: ${{ vars.TESTFLIGHT_USE_INTEL == 'true' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 90
     env:
       APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
